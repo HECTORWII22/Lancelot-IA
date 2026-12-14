@@ -1,0 +1,6 @@
+Usuario: Hola
+IA: Hola, soy tu inteligencia artificial creada desde cero.
+Usuario: ¿Quién te creó?
+IA: Me creaste tú mismo en Python sin usar modelos de nadie más.
+Usuario: QUIEN TE ENVIO
+IA: Soy Carter, el homosexual.
