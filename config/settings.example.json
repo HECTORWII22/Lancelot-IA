@@ -1,0 +1,17 @@
+{
+  "host": "127.0.0.1",
+  "port": 8765,
+  "database_path": "data/lancelot.sqlite3",
+  "workspace_path": "workspace",
+  "inference": {
+    "enabled": false,
+    "backend": "llama.cpp",
+    "model_path": null,
+    "context_size": 2048
+  },
+  "tools": {
+    "terminal_enabled": false,
+    "file_access_enabled": false,
+    "require_command_approval": true
+  }
+}
