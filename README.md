@@ -1,35 +1,26 @@
 # LANCELOT 2.0
 
-**Local-first, cross-platform AI assistant.**
+**Local-first, cross-platform AI assistant powered by Open WebUI.**
 
-LANCELOT 2.0 is designed for **Windows, macOS, Linux, and Android**. The goal is one shared assistant core with a consistent GUI, integrated terminal panel, persistent conversations, and an optional local GGUF inference engine.
+LANCELOT 2.0 targets **Windows, macOS, Linux, and Android**. Open WebUI is the primary user interface; LANCELOT provides the assistant identity, local API, memory, model routing, and permission-controlled tools.
 
 ## Platforms
 
-- **Windows:** desktop application.
-- **macOS:** desktop application.
-- **Linux:** desktop application.
-- **Android:** app or Termux-based runtime, depending on device support.
+- **Windows:** Open WebUI desktop app or self-hosted deployment.
+- **macOS:** Open WebUI desktop app or self-hosted deployment.
+- **Linux:** Open WebUI desktop app or self-hosted deployment.
+- **Android:** access the Open WebUI instance through a mobile browser; a local Termux deployment is a separate, device-dependent experiment.
 
-## Design principles
+## Architecture
 
-- Local-first: no paid API or cloud account required for the core workflow.
-- Shared core: reuse assistant logic, memory, and inference interfaces across platforms.
-- Native packaging: provide installers/packages appropriate to each operating system.
-- Hardware-aware: detect device capabilities before recommending or downloading a model.
-- Safe by default: tools are disabled until configured; terminal commands require user approval.
-- Modular: GUI, API, memory, tools, and inference engine remain separate.
+- **Interface:** Open WebUI; do not build a second chat UI unless a required feature cannot be provided through Open WebUI extensions or integrations.
+- **LANCELOT API:** FastAPI service exposing an OpenAI-compatible API for Open WebUI.
+- **Core:** assistant orchestration, personality, prompt assembly, and provider abstraction.
+- **Inference:** optional llama.cpp server with user-selected GGUF models. Ollama is not required.
+- **Memory:** SQLite for LANCELOT-specific state; Open WebUI retains its own user/chat data.
+- **Tools:** allowlisted, permission-gated operations. Terminal execution remains disabled by default.
 
-## Planned architecture
-
-- **Core:** Python application logic and provider interface.
-- **Inference:** optional llama.cpp backend with user-selected GGUF models; platform-specific builds may be needed.
-- **Memory:** SQLite.
-- **API:** FastAPI/WebSocket for the local service where applicable.
-- **Desktop GUI:** shared web frontend packaged as a desktop app with Tauri.
-- **Android:** Termux runtime initially; evaluate a native Android wrapper as a separate packaging target.
-
-Tauri is a candidate for cross-platform packaging, not a completed integration yet.
+Open WebUI connects to OpenAI-compatible local servers. This lets LANCELOT use llama.cpp without requiring Ollama.
 
 ## Planned structure
 
@@ -41,26 +32,25 @@ Lancelot-IA/
 │   ├── memory/
 │   ├── server/
 │   └── tools/
-├── gui/                # Shared frontend
-├── desktop/            # Tauri desktop wrapper (planned)
-├── android/            # Android packaging/integration (planned)
-├── scripts/            # Setup, diagnostics, build helpers
-├── tests/
+├── docs/
+├── scripts/
 ├── config/
-└── docs/
+├── tests/
+└── docker-compose.yml  # Open WebUI service for desktop/server deployments
 ```
 
 ## Current status
 
-The repository contains the initial project foundation and documentation. Native desktop/mobile packaging, the GUI, and inference integration are not implemented yet. No model is bundled. Test each target separately before claiming a release is supported.
+The repository has the initial project foundation and Open WebUI integration plan. The LANCELOT API, inference integration, tool adapters, and platform packaging are not implemented yet. No model is bundled. Open WebUI is an external dependency and is not copied into this repository.
 
 ## Documentation
 
-- [Termux setup](docs/TERMUX.md)
+- [Open WebUI integration](docs/OPEN_WEBUI.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Termux setup](docs/TERMUX.md)
 - [Model selection](docs/MODELS.md)
 - [Security](docs/SECURITY.md)
 
 ## License
 
-License selection is pending. Third-party model files remain subject to their respective licenses.
+License selection is pending. Open WebUI and third-party models retain their own licenses.
