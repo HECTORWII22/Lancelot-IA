@@ -7,20 +7,22 @@ LANCELOT se construye por etapas. La dirección actual prioriza desarrollar y co
 ## Estado del proyecto
 
 - **Fase actual:** prototipo de aprendizaje neuronal desde cero en Google Colab.
-- **Motor experimental:** PyTorch; mini Transformer causal a nivel de caracteres.
+- **Motor experimental:** PyTorch; decoder Transformer causal tipo GPT con tokenizador BPE entrenado desde cero (BRAIN 0.2).
 - **Datos:** corpus de ejemplo en español y textos propios aportados por el equipo, con permiso de uso.
 - **Persistencia:** checkpoints y metadatos descargables desde Colab.
 - **No requiere:** Ollama, llama.cpp ni Open WebUI para el experimento de entrenamiento.
 
-Este prototipo no es todavía un asistente general ni un modelo comparable con ChatGPT. Su objetivo es validar el flujo de datos, tokenización, entrenamiento, generación y evaluación. La calidad dependerá de disponer de un corpus amplio, limpio y legal, además de capacidad de cómputo y pruebas rigurosas.
+Este prototipo no es todavía un asistente general ni un modelo comparable con Claude o ChatGPT. Su objetivo es validar el flujo de datos, tokenización, entrenamiento, generación y evaluación. La calidad dependerá de disponer de un corpus amplio, limpio y legal, además de capacidad de cómputo y pruebas rigurosas.
 
 ## Entrenar en Google Colab
 
 Abre el cuaderno:
 
-[**LANCELOT — Entrenamiento desde cero en Colab**](notebooks/LANCELOT_Colab_Test.ipynb)
+[**LANCELOT BRAIN 0.2 — GPT pequeño desde cero (recomendado)**](notebooks/LANCELOT_BRAIN_02_Colab.ipynb)
 
-[**Abrir directamente en Google Colab**](https://colab.research.google.com/github/HECTORWII22/Lancelot-IA/blob/main/notebooks/LANCELOT_Colab_Test.ipynb)
+[**Abrir BRAIN 0.2 en Google Colab**](https://colab.research.google.com/github/HECTORWII22/Lancelot-IA/blob/main/notebooks/LANCELOT_BRAIN_02_Colab.ipynb)
+
+[Experimento anterior de caracteres (BRAIN 0.1)](notebooks/LANCELOT_Colab_Test.ipynb)
 
 Pasos:
 1. Abre el cuaderno y selecciona GPU si está disponible.
