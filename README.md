@@ -1,56 +1,121 @@
 # LANCELOT 2.0
 
-**Local-first, cross-platform AI assistant powered by Open WebUI.**
+**Asistente de inteligencia artificial local y multiplataforma, desarrollado por R.E.H.J Company.**
 
-LANCELOT 2.0 targets **Windows, macOS, Linux, and Android**. Open WebUI is the primary user interface; LANCELOT provides the assistant identity, local API, memory, model routing, and permission-controlled tools.
+LANCELOT 2.0 está diseñado para Windows, macOS, Linux y Android. Open WebUI es la interfaz de conversación prevista; LANCELOT proporciona identidad, API, orquestación y controles de seguridad.
 
-## Platforms
+## Estado actual
 
-- **Windows:** Open WebUI desktop app or self-hosted deployment.
-- **macOS:** Open WebUI desktop app or self-hosted deployment.
-- **Linux:** Open WebUI desktop app or self-hosted deployment.
-- **Android:** access the Open WebUI instance through a mobile browser; a local Termux deployment is a separate, device-dependent experiment.
+Ya existe una primera base funcional del backend:
 
-## Architecture
+- API FastAPI con endpoints `/health`, `/v1/models` y `/v1/chat/completions`.
+- Compatibilidad inicial con el protocolo OpenAI para conectar Open WebUI.
+- Adaptador HTTP para un servidor local `llama.cpp`.
+- Respuestas normales y retransmisión de streaming SSE.
+- Identidad y prompt base de LANCELOT.
+- Clave API opcional mediante variable de entorno.
+- Ejecución local limitada a loopback por defecto.
 
-- **Interface:** Open WebUI; do not build a second chat UI unless a required feature cannot be provided through Open WebUI extensions or integrations.
-- **LANCELOT API:** FastAPI service exposing an OpenAI-compatible API for Open WebUI.
-- **Core:** assistant orchestration, personality, prompt assembly, and provider abstraction.
-- **Inference:** optional llama.cpp server with user-selected GGUF models. Ollama is not required.
-- **Memory:** SQLite for LANCELOT-specific state; Open WebUI retains its own user/chat data.
-- **Tools:** allowlisted, permission-gated operations. Terminal execution remains disabled by default.
+**Importante:** esta es la primera base del backend. Aún no incluye memoria persistente, herramientas, interfaz propia ni instaladores multiplataforma. No se incluye ningún modelo GGUF.
 
-Open WebUI connects to OpenAI-compatible local servers. This lets LANCELOT use llama.cpp without requiring Ollama.
+## Requisitos
 
-## Planned structure
+- Python 3.10 o posterior.
+- Un servidor `llama.cpp` compatible con la API OpenAI, si se desea inferencia local.
+- Un modelo GGUF compatible, descargado por el usuario y respetando su licencia.
 
-```text
-Lancelot-IA/
-├── lancelot/           # Shared Python application package
-│   ├── core/
-│   ├── engine/
-│   ├── memory/
-│   ├── server/
-│   └── tools/
-├── docs/
-├── scripts/
-├── config/
-├── tests/
-└── docker-compose.yml  # Open WebUI service for desktop/server deployments
+Ollama no es necesario.
+
+## Inicio rápido del backend
+
+### 1. Crear un entorno virtual
+
+Windows PowerShell:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-## Current status
+Linux/macOS:
 
-The repository has the initial project foundation and Open WebUI integration plan. The LANCELOT API, inference integration, tool adapters, and platform packaging are not implemented yet. No model is bundled. Open WebUI is an external dependency and is not copied into this repository.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-## Documentation
+### 2. Configurar llama.cpp
 
-- [Open WebUI integration](docs/OPEN_WEBUI.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Termux setup](docs/TERMUX.md)
-- [Model selection](docs/MODELS.md)
-- [Security](docs/SECURITY.md)
+Inicia `llama-server` con un modelo GGUF compatible. Ejemplo:
 
-## License
+```bash
+llama-server -m /ruta/al/modelo.gguf --host 127.0.0.1 --port 8080
+```
 
-License selection is pending. Open WebUI and third-party models retain their own licenses.
+En Windows, sustituye la ruta por la ubicación real del archivo GGUF. No descargues un modelo sin comprobar antes la memoria disponible, arquitectura, almacenamiento y licencia.
+
+### 3. Iniciar LANCELOT
+
+```bash
+python run.py
+```
+
+La API queda disponible en `http://127.0.0.1:8765`.
+
+Comprobaciones:
+
+- `http://127.0.0.1:8765/health`
+- `http://127.0.0.1:8765/docs`
+- `http://127.0.0.1:8765/v1/models`
+
+### 4. Conectar Open WebUI
+
+Configura una conexión OpenAI-compatible con:
+
+- URL: `http://127.0.0.1:8765/v1`
+- API key: la configurada en `LANCELOT_API_KEY`, si se habilitó.
+
+Si no se configura una clave, conserva el servicio en loopback; no lo expongas a la red.
+
+## Configuración
+
+Variables disponibles:
+
+| Variable | Valor predeterminado | Función |
+|---|---|---|
+| `LANCELOT_HOST` | `127.0.0.1` | Interfaz de escucha |
+| `LANCELOT_PORT` | `8765` | Puerto de la API |
+| `LANCELOT_LLAMA_URL` | `http://127.0.0.1:8080/v1` | URL de llama.cpp |
+| `LANCELOT_UPSTREAM_MODEL` | `gpt-3.5-turbo` | Identificador enviado al motor |
+| `LANCELOT_MODEL_NAME` | `lancelot-local` | Nombre visible para el cliente |
+| `LANCELOT_API_KEY` | sin configurar | Clave opcional de autenticación |
+
+Consulta `.env.example` como referencia. El archivo real `.env` no debe subirse a Git.
+
+## Plataformas
+
+- **Windows, macOS y Linux:** el backend puede ejecutarse localmente; Open WebUI puede usarse como interfaz.
+- **Android:** el acceso desde navegador a un servidor de confianza es el primer objetivo. Ejecutar todo dentro de Termux sigue siendo experimental y depende del hardware real del teléfono.
+
+## Seguridad
+
+- El backend escucha en loopback por defecto.
+- No publiques la API ni llama.cpp directamente en Internet.
+- Si habilitas acceso LAN, configura una clave larga y controles de red.
+- La ejecución de terminal y el acceso a archivos no están implementados ni habilitados.
+- No se ejecutan comandos generados por el modelo.
+
+## Documentación
+
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [API y ejecución](docs/API.md)
+- [Integración con Open WebUI](docs/OPEN_WEBUI.md)
+- [Modelos](docs/MODELS.md)
+- [Termux](docs/TERMUX.md)
+- [Seguridad](docs/SECURITY.md)
+
+## Licencia
+
+La selección de licencia del proyecto está pendiente. Open WebUI, llama.cpp y cada modelo de terceros conservan sus respectivas licencias.
